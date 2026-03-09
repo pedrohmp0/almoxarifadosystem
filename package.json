@@ -6,7 +6,7 @@
   "bin": "dist/server/index.js",
   "scripts": {
     "dev": "cross-env NODE_ENV=development tsx watch server/_core/index.ts",
-    "build": "npx vite build && npm run build:server",
+    "build": "echo 'Build ignorado, usando arquivos pré-compilados'",
     "build:server": "esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outfile=dist/server/index.js --alias:@shared=./shared",
     "copy:public": "copyfiles -u 2 \"dist/public/**/*\" dist/server/public",
     "package": "npm run build:server && npm run copy:public && pkg . --output dist/almoxarifado-server --targets node18-win-x64",
