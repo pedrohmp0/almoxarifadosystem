@@ -45,22 +45,32 @@ export async function setupVite(app, server) {
 }
 
 export function serveStatic(app) {
-  // Em produção, os arquivos estáticos estão em dist/public (a partir da raiz do projeto)
+  // Em produção, os arquivos estáticos estão em dist/public
   // O __dirname atual é dist/server, então precisamos subir um nível para chegar em dist e depois public
-  const distPath =
-    process.env.NODE_ENV === "development"
-      ? path.resolve(import.meta.dirname, "../..", "dist", "public")
-      : path.resolve(import.meta.dirname, "..", "public");
+  const distPath = path.resolve(import.meta.dirname, "..", "public");
+
+  console.log("[serveStatic] Tentando servir arquivos de:", distPath);
+  console.log("[serveStatic] O diretório existe?", fs.existsSync(distPath));
 
   if (!fs.existsSync(distPath)) {
     console.error(
-      `Could not find the build directory: ${distPath}, make sure to build the client first`
+      `[serveStatic] ERRO: Diretório não encontrado: ${distPath}`
     );
+    // Fallback: tenta o caminho antigo para depuração
+    const fallbackPath = path.resolve(import.meta.dirname, "public");
+    console.log("[serveStatic] Tentando fallback:", fallbackPath);
+    if (fs.existsSync(fallbackPath)) {
+      console.log("[serveStatic] Fallback encontrado! Usando ele.");
+      app.use(express.static(fallbackPath));
+      app.use("*", (_req, res) => {
+        res.sendFile(path.resolve(fallbackPath, "index.html"));
+      });
+      return;
+    }
+  } else {
+    app.use(express.static(distPath));
+    app.use("*", (_req, res) => {
+      res.sendFile(path.resolve(distPath, "index.html"));
+    });
   }
-
-  app.use(express.static(distPath));
-
-  app.use("*", (_req, res) => {
-    res.sendFile(path.resolve(distPath, "index.html"));
-  });
 }
